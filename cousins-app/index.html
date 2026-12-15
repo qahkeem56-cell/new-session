@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cousins app demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one phone-sized app; flat rows divided by hairlines, colour only as thin rules. Desktop adds a short pitch beside the phone. Single theme by choice. */
+:root{
+  color-scheme: light;
+  --indigo:#1B2559;      /* adire indigo, the app's ground */
+  --indigo-deep:#111838;
+  --paper:#F6F1E7;       /* undyed cotton */
+  --card:#FFFFFF;
+  --ink:#161A2E;
+  --muted:#5E6480;
+  --marigold:#F2A516;    /* accent */
+  --clay:#C4532B;        /* second accent, used for events */
+  --line:#E3DCCB;
+  --display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
+  --body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--indigo-deep);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.45;
+  display:flex;align-items:center;justify-content:center;gap:56px;padding:16px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0;text-align:left}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--marigold);outline-offset:2px}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;line-height:1.08}
+
+.pitch{color:#fff;max-width:340px;display:flex;flex-direction:column;gap:14px}
+.pitch .mark{font-family:var(--display);font-weight:800;font-size:54px;letter-spacing:-.02em}
+.pitch .mark i{font-style:normal;color:var(--marigold)}
+.pitch p{margin:0;color:#C9CEE6;font-size:16px}
+.pitch ul{margin:0;padding-left:18px;color:#C9CEE6;display:flex;flex-direction:column;gap:6px}
+.pitch .note{font-size:13px;color:#8F96BA;border-top:1px solid #2C376F;padding-top:12px}
+
+.phone{width:390px;max-width:100%;height:min(820px,100%);background:var(--paper);border-radius:22px;overflow:hidden;
+  display:flex;flex-direction:column;box-shadow:0 30px 80px rgba(0,0,0,.45);border:8px solid #0A0F26;position:relative}
+.demo{background:var(--indigo-deep);color:#AEB5D8;font-size:11.5px;font-weight:500;text-align:center;padding:5px 10px}
+.screen{flex:1;overflow-y:auto;display:flex;flex-direction:column}
+.top{background:var(--indigo);color:#fff;padding:20px 20px 22px;display:flex;flex-direction:column;gap:12px}
+.top .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{font-family:var(--display);font-weight:800;font-size:22px}
+.brand i{font-style:normal;color:var(--marigold)}
+.top h1{font-size:30px;font-weight:800}
+.top .sub{color:#C9CEE6;margin:0;font-size:14px}
+.back{color:#fff;font-weight:600;font-size:14px;padding:6px 10px 6px 0}
+.hello{font-family:var(--display);color:var(--marigold);font-weight:700;font-size:15px}
+.search{background:#fff;border-radius:4px;border:0;padding:12px 14px;width:100%;font:inherit;color:var(--ink)}
+.body{padding:20px 20px 28px;display:flex;flex-direction:column;gap:14px}
+.label{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+
+.cities{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.city{display:flex;align-items:baseline;justify-content:space-between;gap:12px;width:100%;padding:15px 0 15px 14px;
+  border-bottom:1px solid var(--line);border-left:4px solid var(--c)}
+.city b{font-family:var(--display);font-size:23px;font-weight:700}
+.city span{font-size:13px;color:var(--muted);margin-left:8px}
+.city small{font-size:12.5px;color:var(--muted);white-space:nowrap}
+
+.list{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.item{display:flex;gap:14px;align-items:flex-start;width:100%;padding:15px 0;border-bottom:1px solid var(--line)}
+.item h3{font-size:17px;font-weight:700}
+.item p{margin:3px 0 0;color:var(--muted);font-size:13.5px}
+.item .meta{display:flex;flex-wrap:wrap;margin-top:7px;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.chip{color:var(--indigo)}
+.chip.ev{color:var(--clay)}
+.chip.ok{color:var(--muted)}
+.chip + .chip::before{content:"/";margin:0 8px;color:var(--line)}
+.date{flex:none;width:40px;color:var(--clay);font-family:var(--display);font-weight:800;font-size:24px;line-height:1}
+.date small{display:block;font-family:var(--body);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-top:3px}
+.av{flex:none;width:44px;height:44px;border-radius:3px;background:var(--indigo);color:#fff;display:grid;place-items:center;font-family:var(--display);font-weight:700}
+.grow{flex:1;min-width:0}
+.chev{flex:none;color:var(--muted);align-self:center}
+
+.tabs{display:flex;background:var(--indigo);padding:0 20px;gap:22px}
+.tabs button{color:#AEB5D8;font-weight:600;padding:11px 4px;border-bottom:3px solid transparent}
+.tabs button[aria-selected="true"]{color:#fff;border-color:var(--marigold)}
+
+.cta{background:var(--indigo);color:#fff;border-radius:4px;padding:14px 16px;font-weight:700;text-align:center;width:100%}
+.cta.alt{background:var(--marigold);color:#2B1D00}
+.profile{display:flex;flex-direction:column;gap:14px}
+.profile .av{width:64px;height:64px;font-size:24px}
+.quote{border-left:3px solid var(--marigold);padding:2px 0 2px 14px;margin:0;font-size:16px}
+
+.chat{flex:1;padding:18px 20px;display:flex;flex-direction:column;gap:14px}
+.bub{max-width:86%;font-size:15px}
+.bub.them{align-self:flex-start;border-left:3px solid var(--marigold);padding-left:12px}
+.bub.me{align-self:flex-end;border-right:3px solid var(--indigo);padding-right:12px;text-align:right}
+.bub small{display:block;font-size:11.5px;color:var(--muted);margin-top:3px}
+.tr{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:10px 20px;font-size:13px;font-weight:600}
+.switch{width:44px;height:26px;border-radius:99px;background:#C9BFA4;position:relative;flex:none}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
+.switch[aria-checked="true"]{background:var(--indigo)}
+.switch[aria-checked="true"]::after{left:21px}
+.send{display:flex;gap:8px;padding:10px 20px;border-top:1px solid var(--line);background:var(--card)}
+.send input{flex:1;border:1px solid var(--line);border-radius:4px;padding:10px 12px;font:inherit;min-width:0}
+.send button{background:var(--marigold);color:#2B1D00;font-weight:700;border-radius:4px;padding:0 16px}
+
+form{display:flex;flex-direction:column;gap:12px}
+form label{display:flex;flex-direction:column;gap:5px;font-weight:600;font-size:13.5px}
+form input[type=text],form select{border:1px solid var(--line);border-radius:4px;padding:11px 12px;font:inherit;background:#fff;color:var(--ink)}
+form .check{flex-direction:row;align-items:center;gap:10px;font-weight:500}
+.done{border-left:3px solid var(--marigold);padding:4px 0 4px 14px}
+
+.nav{display:flex;background:var(--card);border-top:1px solid var(--line)}
+.nav button{flex:1;text-align:center;padding:10px 4px 12px;font-size:12px;font-weight:600;color:var(--muted)}
+.nav button[aria-current="page"]{color:var(--indigo)}
+.nav button[aria-current="page"]::before{content:"";display:block;width:22px;height:3px;border-radius:3px;background:var(--marigold);margin:0 auto 6px}
+.nav button::before{content:"";display:block;height:3px;margin-bottom:6px}
+
+@media (max-width:820px){ .pitch{display:none} body{padding:0} .phone{width:100%;height:100%;border:0;border-radius:0} }
+@media (prefers-reduced-motion:reduce){ .switch::after{transition:none} }
+</style>
+</head>
+<body>
+<aside class="pitch">
+  <div class="mark">Cousins<i>.</i></div>
+  <p>Family in every city. Pick a city and find the Black-owned places, the events, and the locals who will show you around.</p>
+  <ul>
+    <li>Six sample cities across four continents</li>
+    <li>Local hosts you can message</li>
+    <li>Translation built into every chat</li>
+    <li>Open to everyone who wants to join</li>
+  </ul>
+  <p class="note">Working name and sample listings. The people, places and events in this demo are made up to show how the app would work.</p>
+</aside>
+
+<main class="phone" aria-label="Cousins app demo">
+  <div class="demo">Demo: sample listings, not real businesses or people</div>
+  <div class="screen" id="screen"></div>
+  <nav class="nav" aria-label="App sections">
+    <button data-nav="home">Explore</button>
+    <button data-nav="events">Events</button>
+    <button data-nav="messages">Messages</button>
+    <button data-nav="join">Join</button>
+  </nav>
+</main>
+
+<script>
+const CITIES = [
+ {id:'accra', name:'Accra', country:'Ghana', hello:'Akwaaba', lang:'English, Twi, Ga', bg:'linear-gradient(140deg,#C4532B,#8E2F12)',
+  places:[
+   ['Osei & Daughters Kitchen','Waakye and grilled tilapia in Osu, run by three sisters.','Food','Osu'],
+   ['Kente Row Studio','Woven cloth made to order. Ask for a loom tour.','Shopping','Labadi'],
+   ['The Returnee Desk','Co-working space with weekly help sessions for people moving to Ghana.','Work','East Legon']],
+  events:[['19','Dec','Detty December welcome mixer','Rooftop meet-up for first-time visitors. Hosts wear yellow.','Osu, 7 PM'],
+          ['27','Dec','Jamestown walking tour','Two hours through the old fishing harbour with a local historian.','Jamestown, 9 AM']],
+  hosts:[{id:'ama',name:'Ama Boateng',langs:'English, Twi',helps:'First week in Accra, markets, where to stay',bio:'Born in Kumasi, ten years in Accra. I help visitors skip the tourist prices.',
+          said:'Akwaaba! When do you land? I can meet you at Kotoka if you arrive before 8.',tr:null},
+         {id:'kofi',name:'Kofi Mensah',langs:'English, Ga',helps:'Starting a business, property, paperwork',bio:'I moved back from Houston in 2019 and I answer the questions I wish someone had answered for me.',
+          said:'Happy to help. What kind of business are you thinking about?',tr:null}]},
+ {id:'salvador', name:'Salvador', country:'Brazil', hello:'Bem-vindo', lang:'Portuguese', bg:'linear-gradient(140deg,#F2A516,#C4741A)',
+  places:[
+   ['Acarajé da Tia Lúcia','Acarajé fried to order on the corner since 1988.','Food','Rio Vermelho'],
+   ['Casa do Tambor','Drum workshop and shop. Saturday classes welcome beginners.','Music','Pelourinho'],
+   ['Livraria Raízes','Bookshop for Afro-Brazilian writers, with a small English shelf.','Books','Santo Antônio']],
+  events:[['18','Dec','Roda de samba at the square','Open samba circle. Bring an instrument or just clap along.','Pelourinho, 6 PM'],
+          ['02','Feb','Festa de Iemanjá meet-up','Walk to the beach together for the city\'s biggest festival.','Rio Vermelho, 5 AM']],
+  hosts:[{id:'dani',name:'Daniela Santos',langs:'Portuguese, some English',helps:'Food, music, getting around safely',bio:'Tour guide and percussion teacher. I grew up two streets from the Pelourinho.',
+          said:'Oi! Seja bem-vindo a Salvador. Quando você chega? Posso te mostrar o Pelourinho no sábado.',
+          tr:'Hi! Welcome to Salvador. When do you arrive? I can show you the Pelourinho on Saturday.'},
+         {id:'rafa',name:'Rafael Conceição',langs:'Portuguese, Spanish',helps:'Capoeira schools, history, day trips',bio:'Capoeira teacher. I like connecting visitors with the schools that are open to guests.',
+          said:'Fala! Tem uma roda aberta na quinta à noite. Quer vir?',tr:'Hey! There is an open circle on Thursday night. Want to come?'}]},
+ {id:'london', name:'London', country:'United Kingdom', hello:'Welcome', lang:'English', bg:'linear-gradient(140deg,#2F4BA8,#1B2559)',
+  places:[
+   ['Brixton Yard Bakery','Hard dough bread, bun and cheese, and a queue on Saturdays.','Food','Brixton'],
+   ['Peckham Print Club','Screen-printing studio and gallery for Black British artists.','Art','Peckham'],
+   ['Aunty Bisi\'s Fabrics','Ankara, lace and tailoring under one roof.','Shopping','Dalston']],
+  events:[['20','Dec','Christmas supper club','Nigerian and Jamaican dishes at one long table. 40 seats.','Peckham, 7 PM'],
+          ['10','Jan','New in London coffee morning','For anyone who moved here in the last year.','Brixton, 10 AM']],
+  hosts:[{id:'tunde',name:'Tunde Okafor',langs:'English, Yoruba',helps:'Neighbourhoods, renting, nights out',bio:'South London all my life. I will tell you honestly which areas suit you.',
+          said:'Welcome! Are you visiting or moving over? That changes what I would tell you.',tr:null},
+         {id:'shan',name:'Shanice Reid',langs:'English',helps:'Students, hair and beauty, churches',bio:'Came for university, stayed. I keep a list of salons I trust.',
+          said:'Hi! Tell me what you need first and I will point you the right way.',tr:null}]},
+ {id:'kingston', name:'Kingston', country:'Jamaica', hello:'Wah gwaan', lang:'English, Patois', bg:'linear-gradient(140deg,#1F7A4D,#0F4A2D)',
+  places:[
+   ['Miss Paulette\'s Cookshop','Oxtail, rice and peas, and festival. Closed Sundays.','Food','Half Way Tree'],
+   ['Trench Sound Archive','Small record shop and listening room for roots and dancehall.','Music','Trench Town'],
+   ['Blue Mountain Corner','Coffee from three family farms, roasted in the back.','Coffee','New Kingston']],
+  events:[['21','Dec','Sunday sound system session','Family-friendly afternoon session. Food from local vendors.','Rae Town, 4 PM'],
+          ['01','Jan','New Year beach lime','Everybody brings one dish.','Hellshire, 11 AM']],
+  hosts:[{id:'dev',name:'Devon Campbell',langs:'English, Patois',helps:'Music, food, getting around',bio:'Driver and selector. If it involves music in Kingston, I know where it is.',
+          said:'Wah gwaan! Mi can show yuh di real Kingston, nuh just di tourist part. When yuh reach?',
+          tr:'What\'s going on! I can show you the real Kingston, not just the tourist part. When do you get in?'},
+         {id:'kem',name:'Kemoy Bailey',langs:'English',helps:'Family trips, tracing relatives, countryside',bio:'I help people from abroad find the district their family came from.',
+          said:'Hello! Do you know which parish your people are from?',tr:null}]},
+ {id:'paris', name:'Paris', country:'France', hello:'Bienvenue', lang:'French', bg:'linear-gradient(140deg,#7A3FA8,#4A1F70)',
+  places:[
+   ['Chez Mama Awa','Thieboudienne and mafé near the market.','Food','Château Rouge'],
+   ['Librairie Présence','Books from across Africa and the Caribbean, in French and English.','Books','Latin Quarter'],
+   ['Atelier Wax & Co','Tailor-made jackets in wax print, ready in a week.','Shopping','Goutte d\'Or']],
+  events:[['17','Dec','Black Paris history walk','From Josephine Baker to James Baldwin, in English.','Saint-Germain, 2 PM'],
+          ['24','Jan','Afro-Caribbean brunch','Monthly brunch for newcomers and locals.','Belleville, 12 PM']],
+  hosts:[{id:'fatou',name:'Fatou Diallo',langs:'French, Wolof, some English',helps:'Markets, food, hair salons',bio:'Born in Dakar, raised in Paris. Château Rouge is my neighbourhood.',
+          said:'Bonjour et bienvenue ! Tu arrives quand ? Je peux te montrer le marché samedi matin.',
+          tr:'Hello and welcome! When do you arrive? I can show you the market on Saturday morning.'},
+         {id:'yan',name:'Yannick Belrose',langs:'French, Creole, English',helps:'Music, nightlife, finding work',bio:'From Guadeloupe. I run a small zouk night and know most of the venues.',
+          said:'Salut ! Il y a une soirée vendredi, je te mets sur la liste si tu veux.',tr:'Hi! There is a party on Friday, I can put you on the list if you want.'}]},
+ {id:'charlotte', name:'Charlotte', country:'United States', hello:'Hey y\'all', lang:'English', bg:'linear-gradient(140deg,#0E7C86,#084C53)',
+  places:[
+   ['West End Plate','Meat-and-three lunch counter on the historic West End.','Food','Beatties Ford Rd'],
+   ['Queen City Cuts','Barbershop with a waiting-room library. Walk-ins before noon.','Barber','West Blvd'],
+   ['Brooklyn Collective Market','Weekend market named for the old Brooklyn neighbourhood.','Shopping','Uptown']],
+  events:[['20','Dec','Holiday pop-up market','Forty local makers, live band, free entry.','Camp North End, 12 PM'],
+          ['18','Jan','MLK weekend community breakfast','Volunteers and visitors welcome.','West End, 8 AM']],
+  hosts:[{id:'mal',name:'Malik Jefferson',langs:'English',helps:'Moving to Charlotte, neighbourhoods, schools',bio:'Realtor by day. I have helped a lot of families relocate from up north.',
+          said:'Hey! Are you thinking about visiting or moving down here?',tr:null},
+         {id:'tasha',name:'Tasha Greene',langs:'English, Spanish',helps:'Small business, events, food',bio:'I organise pop-up markets and know most of the vendors in town.',
+          said:'Hi there! What brings you to Charlotte?',tr:null}]}
+];
+const $ = s => document.querySelector(s);
+const screen = $('#screen');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const initials = n => n.split(' ').map(w => w[0]).join('').slice(0,2);
+const S = {view:'home', city:null, tab:'places', host:null, translate:true, threads:{}, joined:null};
+const city = () => CITIES.find(c => c.id === S.city);
+const findHost = id => { for (const c of CITIES) { const h = c.hosts.find(h => h.id === id); if (h) return {h, c}; } };
+
+function go(view, extra){ Object.assign(S, {view}, extra||{}); render(); screen.scrollTop = 0; }
+
+function placeItem(p){ return `<div class="item"><div class="grow"><h3>${esc(p[0])}</h3><p>${esc(p[1])}</p>
+  <div class="meta"><span class="chip">${esc(p[2])}</span><span class="chip ok">${esc(p[3])}</span></div></div></div>`; }
+function eventItem(e, cname){ return `<div class="item"><div class="date">${esc(e[0])}<small>${esc(e[1])}</small></div><div class="grow"><h3>${esc(e[2])}</h3><p>${esc(e[3])}</p>
+  <div class="meta"><span class="chip ev">${esc(e[4])}</span>${cname?`<span class="chip">${esc(cname)}</span>`:''}</div></div></div>`; }
+function hostItem(h){ return `<button class="item" data-host="${h.id}"><div class="av">${esc(initials(h.name))}</div><div class="grow"><h3>${esc(h.name)}</h3><p>${esc(h.helps)}</p>
+  <div class="meta"><span class="chip">${esc(h.langs)}</span></div></div><span class="chev" aria-hidden="true">›</span></button>`; }
+
+const VIEWS = {
+ home(){ return `<header class="top"><div class="row"><span class="brand">Cousins<i>.</i></span><span class="hello">Family in every city</span></div>
+   <h1>Where are you headed?</h1>
+   <input class="search" id="citysearch" type="text" placeholder="Search a city" aria-label="Search a city"></header>
+   <div class="body"><span class="label">Cities</span><div class="cities" id="cities">${cityCards('')}</div>
+   <span class="label">Happening soon</span><div class="list">${eventItem(CITIES[0].events[0],'Accra')}${eventItem(CITIES[2].events[0],'London')}</div></div>`; },
+ city(){ const c = city(); const t = S.tab;
+   const list = t==='places' ? c.places.map(placeItem).join('') : t==='events' ? c.events.map(e=>eventItem(e)).join('') : c.hosts.map(hostItem).join('');
+   return `<header class="top"><div class="row"><button class="back" data-go="home">‹ Cities</button><span class="hello">${esc(c.hello)}</span></div>
+   <h1>${esc(c.name)}</h1><p class="sub">${esc(c.country)} · ${esc(c.lang)}</p></header>
+   <div class="tabs" role="tablist">${['places','events','hosts'].map(k=>`<button role="tab" aria-selected="${k===t}" data-tab="${k}">${k[0].toUpperCase()+k.slice(1)}</button>`).join('')}</div>
+   <div class="body"><div class="list">${list}</div>${t==='hosts'?`<button class="cta alt" data-go="join">Live in ${esc(c.name)}? Become a host</button>`:''}</div>`; },
+ host(){ const {h,c} = findHost(S.host);
+   return `<header class="top"><div class="row"><button class="back" data-back="city">‹ ${esc(c.name)}</button></div></header>
+   <div class="body profile"><div class="av">${esc(initials(h.name))}</div><div><h2 style="font-size:26px">${esc(h.name)}</h2><p style="margin:4px 0 0;color:var(--muted)">Host in ${esc(c.name)}, ${esc(c.country)}</p></div>
+   <blockquote class="quote">${esc(h.bio)}</blockquote>
+   <div><span class="label">Can help with</span><p style="margin:4px 0 0">${esc(h.helps)}</p></div>
+   <div><span class="label">Speaks</span><p style="margin:4px 0 0">${esc(h.langs)}</p></div>
+   <button class="cta" data-chat="${h.id}">Message ${esc(h.name.split(' ')[0])}</button></div>`; },
+ chat(){ const {h,c} = findHost(S.host); const msgs = S.threads[h.id] || (S.threads[h.id] = [{who:'them', text:h.said, tr:h.tr}]);
+   return `<header class="top" style="padding-bottom:14px"><div class="row"><button class="back" data-back="host">‹ ${esc(h.name)}</button><span class="hello">${esc(c.name)}</span></div></header>
+   ${h.tr?`<div class="tr"><span>Translate messages to English</span><button class="switch" role="switch" aria-checked="${S.translate}" aria-label="Translate messages to English" data-translate></button></div>`:''}
+   <div class="chat">${msgs.map(m=>`<div class="bub ${m.who}">${esc(m.tr && S.translate ? m.tr : m.text)}${m.tr?`<small>${S.translate?'Translated from '+esc(c.lang.split(',')[0]):'Original'}</small>`:''}</div>`).join('')}</div>
+   <form class="send" id="sendform" style="flex-direction:row"><input id="msg" type="text" placeholder="Write a message" aria-label="Write a message" autocomplete="off"><button type="submit">Send</button></form>`; },
+ events(){ const all = CITIES.flatMap(c => c.events.map(e => [e, c.name]));
+   return `<header class="top"><span class="brand">Cousins<i>.</i></span><h1>Events around the world</h1><p class="sub">Meet-ups hosted by members in every city.</p></header>
+   <div class="body"><div class="list">${all.map(([e,n])=>eventItem(e,n)).join('')}</div></div>`; },
+ messages(){ const ids = Object.keys(S.threads);
+   return `<header class="top"><span class="brand">Cousins<i>.</i></span><h1>Messages</h1><p class="sub">Your conversations with hosts.</p></header>
+   <div class="body">${ids.length?`<div class="list">${ids.map(id=>{const {h,c}=findHost(id);const last=S.threads[id].slice(-1)[0];
+     return `<button class="item" data-chat="${id}"><div class="av">${esc(initials(h.name))}</div><div class="grow"><h3>${esc(h.name)}</h3><p>${esc(c.name)} · ${esc((last.tr&&S.translate?last.tr:last.text).slice(0,60))}</p></div><span class="chev" aria-hidden="true">›</span></button>`;}).join('')}</div>`
+     :`<p style="margin:0;color:var(--muted)">No messages yet. Open a city, pick a host and say hello.</p><button class="cta" data-go="home">Explore cities</button>`}</div>`; },
+ join(){ return `<header class="top"><span class="brand">Cousins<i>.</i></span><h1>Join the family</h1><p class="sub">Open to everyone. Built around Black communities worldwide.</p></header>
+   <div class="body">${S.joined?`<div class="done"><h3 style="font-size:19px">Welcome, ${esc(S.joined.name)}.</h3><p style="margin:6px 0 0">${S.joined.host?`You are listed as a host in ${esc(S.joined.city)}. Visitors can now message you.`:`Your home city is set to ${esc(S.joined.city)}.`} In this demo nothing is saved.</p></div><button class="cta" data-go="home">Explore cities</button>`
+   :`<form id="joinform"><label for="jname">Your name<input id="jname" type="text" required placeholder="First name"></label>
+     <label for="jcity">Home city<select id="jcity">${CITIES.map(c=>`<option>${esc(c.name)}</option>`).join('')}<option>Somewhere else</option></select></label>
+     <label class="check" for="jhost"><input id="jhost" type="checkbox"> I can host: answer questions and show visitors around</label>
+     <button class="cta" type="submit">Create my profile</button></form>`}</div>`; }
+};
+function cityCards(q){ const m = CITIES.filter(c => (c.name+' '+c.country).toLowerCase().includes(q.toLowerCase()));
+  return m.length ? m.map(c=>`<button class="city" style="--c:${c.bg.match(/#\w+/)[0]}" data-city="${c.id}"><div><b>${esc(c.name)}</b><span>${esc(c.country)}</span></div><small>${c.places.length} places, ${c.hosts.length} hosts</small></button>`).join('')
+   : `<p style="margin:14px 0;color:var(--muted)">No city by that name yet. Six sample cities are in this demo.</p>`; }
+
+function render(){
+  screen.innerHTML = VIEWS[S.view]();
+  const navKey = {home:'home', city:'home', host:'home', chat:'messages', events:'events', messages:'messages', join:'join'}[S.view];
+  document.querySelectorAll('.nav button').forEach(b => b.dataset.nav===navKey ? b.setAttribute('aria-current','page') : b.removeAttribute('aria-current'));
+  const cs = $('#citysearch'); if (cs) cs.addEventListener('input', () => { $('#cities').innerHTML = cityCards(cs.value); });
+  const sf = $('#sendform'); if (sf) { sf.addEventListener('submit', e => { e.preventDefault(); const v = $('#msg').value.trim(); if (!v) return;
+      const {h} = findHost(S.host); S.threads[h.id].push({who:'me', text:v});
+      S.threads[h.id].push({who:'them', text:'(Sample reply) Got it. In the real app, '+h.name.split(' ')[0]+' would answer you here.'}); render(); screen.scrollTop = screen.scrollHeight; }); }
+  const jf = $('#joinform'); if (jf) jf.addEventListener('submit', e => { e.preventDefault(); S.joined = {name:$('#jname').value.trim(), city:$('#jcity').value, host:$('#jhost').checked}; render(); });
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.nav) go(d.nav);
+  else if (d.go) go(d.go);
+  else if (d.city) go('city', {city:d.city, tab:'places'});
+  else if (d.tab) { S.tab = d.tab; render(); }
+  else if (d.host) go('host', {host:d.host});
+  else if (d.chat) { const f = findHost(d.chat); go('chat', {host:d.chat, city:f.c.id}); }
+  else if (d.back) go(d.back, d.back==='city' ? {tab:'hosts'} : {});
+  else if ('translate' in d) { S.translate = !S.translate; render(); }
+});
+render();
+</script>
+</body>
+</html>

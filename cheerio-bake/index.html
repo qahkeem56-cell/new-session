@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elf Magic Cheerio Bake</title>
+<meta name="claude:search" content="A Christmas recipe card written by a family's Elf on the Shelf, giving kids step-by-step directions for an overnight Cheerio bake in an oven that stays off. Kids tap each step to check it off, then wait until morning to open the oven. Festive red, green and snowy white recipe page with a note from the elf.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one tall North Pole recipe card on a snowy night sky, single column, big tap targets for kids. */
+:root {
+  color-scheme: light;
+  --night: #12324a;      /* sky behind the card */
+  --snow: #f6fbff;       /* card paper */
+  --ink: #17303f;        /* body text */
+  --berry: #c8202f;      /* candy-cane red, the accent */
+  --pine: #1f6b45;       /* evergreen, done state */
+  --oat: #e0a84a;        /* Cheerio gold */
+  --line: #cfe0ea;
+  --display: "Mountains of Christmas", "Comic Sans MS", "Chalkboard SE", cursive;
+  --body: "Nunito", "Trebuchet MS", "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--night);
+  background-image:
+    radial-gradient(circle at 12% 8%, rgba(255,255,255,.9) 0 2px, transparent 3px),
+    radial-gradient(circle at 78% 5%, rgba(255,255,255,.7) 0 2px, transparent 3px),
+    radial-gradient(circle at 40% 14%, rgba(255,255,255,.6) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 92% 22%, rgba(255,255,255,.8) 0 2px, transparent 3px),
+    radial-gradient(circle at 6% 34%, rgba(255,255,255,.6) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 60% 40%, rgba(255,255,255,.5) 0 1.5px, transparent 2.5px);
+  background-size: 420px 520px;
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 19px;
+  line-height: 1.45;
+  padding: 20px 16px 48px;
+}
+.card {
+  max-width: 640px;
+  margin: 0 auto;
+  background: var(--snow);
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: 0 18px 40px rgba(0,0,0,.35);
+}
+.stripe {
+  height: 18px;
+  background: repeating-linear-gradient(135deg, var(--berry) 0 16px, #fff 16px 32px);
+}
+header { padding: 26px 24px 8px; text-align: center; }
+.from {
+  display: inline-block;
+  font-weight: 900;
+  font-size: .78rem;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--pine);
+  border: 2px solid var(--pine);
+  border-radius: 999px;
+  padding: 4px 14px;
+}
+h1 {
+  font-family: var(--display);
+  font-size: clamp(2.6rem, 11vw, 4rem);
+  line-height: 1;
+  color: var(--berry);
+  margin: 16px 0 6px;
+  text-wrap: balance;
+}
+.for { font-weight: 700; font-size: 1.1rem; margin: 0; }
+.rings { display: flex; justify-content: center; gap: 10px; margin: 18px 0 4px; }
+.ring {
+  width: 26px; height: 26px; border-radius: 50%;
+  border: 8px solid var(--oat);
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.12), 0 2px 0 rgba(0,0,0,.12);
+}
+.ring:nth-child(2n) { transform: translateY(5px) rotate(12deg); }
+.ring:nth-child(3n) { transform: translateY(-3px); }
+section { padding: 14px 24px; }
+h2 {
+  font-family: var(--display);
+  font-size: 1.9rem;
+  color: var(--pine);
+  margin: 6px 0 10px;
+}
+.note {
+  background: #fff;
+  border: 2px dashed var(--line);
+  border-radius: 16px;
+  padding: 14px 16px;
+  margin: 0;
+}
+.need { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.need li { display: flex; gap: 12px; align-items: baseline; }
+.need li::before {
+  content: ""; flex: none; width: 12px; height: 12px; border-radius: 50%;
+  border: 4px solid var(--oat); transform: translateY(2px);
+}
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; counter-reset: step; }
+.step {
+  counter-increment: step;
+  display: flex; gap: 14px; align-items: flex-start;
+  width: 100%;
+  text-align: left;
+  font: inherit; color: inherit;
+  background: #fff;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  padding: 14px;
+  cursor: pointer;
+}
+.step:focus-visible { outline: 4px solid var(--oat); outline-offset: 2px; }
+.num {
+  flex: none;
+  width: 44px; height: 44px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--berry); color: #fff;
+  font-weight: 900; font-size: 1.3rem; font-style: normal;
+}
+.num::before { content: counter(step); }
+.step[aria-pressed="true"] { border-color: var(--pine); background: #eef8f1; }
+.step[aria-pressed="true"] .num { background: var(--pine); }
+.step[aria-pressed="true"] .num::before { content: "\2713"; }
+.step b { display: block; font-weight: 900; font-size: 1.12rem; }
+.step span.say { display: block; }
+.tap { font-size: .9rem; font-weight: 700; color: #5b7686; margin: 0 0 10px; }
+.rules { display: grid; gap: 10px; }
+.rule {
+  border-left: 8px solid var(--berry);
+  background: #fff1f2;
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-weight: 700;
+}
+.rule b { color: var(--berry); font-weight: 900; }
+.done {
+  margin: 4px 0 0;
+  text-align: center;
+  font-family: var(--display);
+  font-size: 1.7rem;
+  color: var(--pine);
+  min-height: 2.6em;
+  text-wrap: balance;
+}
+footer { padding: 6px 24px 26px; text-align: center; }
+.sign { font-family: var(--display); font-size: 2rem; color: var(--berry); margin: 6px 0 0; }
+.ps { font-size: .95rem; font-weight: 700; margin: 6px 0 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .step { transition: background .2s, border-color .2s; }
+}
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="stripe"></div>
+  <header>
+    <span class="from">North Pole Test Kitchen</span>
+    <h1>Elf Magic Cheerio Bake</h1>
+    <p class="for">A top secret recipe for Jaxson and his cousin</p>
+    <div class="rings" aria-hidden="true">
+      <i class="ring"></i><i class="ring"></i><i class="ring"></i><i class="ring"></i><i class="ring"></i><i class="ring"></i><i class="ring"></i>
+    </div>
+  </header>
+
+  <section>
+    <p class="note">Hi boys! I brought this recipe all the way from the North Pole. Follow every step exactly, and do not skip the last one. I can't tell you what happens. You have to wait until morning and see for yourself.</p>
+  </section>
+
+  <section>
+    <h2>What you need</h2>
+    <ul class="need">
+      <li>Exactly 12 Cheerios from your little cup</li>
+      <li>1 baking sheet</li>
+      <li>1 piece of foil</li>
+      <li>1 oven, turned OFF</li>
+      <li>1 grown-up helper</li>
+      <li>1 whole night of sleep</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>What to do</h2>
+    <p class="tap">Tap each step when you finish it.</p>
+    <ol class="steps" id="steps">
+      <li><button class="step" type="button" aria-pressed="false"><i class="num" aria-hidden="true"></i><span><b>Cover the baking sheet.</b><span class="say">Lay the foil flat on the baking sheet and smooth it out.</span></span></button></li>
+      <li><button class="step" type="button" aria-pressed="false"><i class="num" aria-hidden="true"></i><span><b>Open your Cheerios.</b><span class="say">Rip the top off your little cup and count out exactly 12 Cheerios.</span></span></button></li>
+      <li><button class="step" type="button" aria-pressed="false"><i class="num" aria-hidden="true"></i><span><b>Put the 12 Cheerios on the foil.</b><span class="say">Count out loud. Not 11. Not 13. Spread them out so each one has plenty of room.</span></span></button></li>
+      <li><button class="step" type="button" aria-pressed="false"><i class="num" aria-hidden="true"></i><span><b>Slide the tray into the oven.</b><span class="say">Your grown-up helper does this part. The oven stays OFF.</span></span></button></li>
+      <li><button class="step" type="button" aria-pressed="false"><i class="num" aria-hidden="true"></i><span><b>Close the oven door.</b><span class="say">Say good night to your Cheerios.</span></span></button></li>
+      <li><button class="step" type="button" aria-pressed="false"><i class="num" aria-hidden="true"></i><span><b>Go to bed.</b><span class="say">The magic only works while everyone in the house is asleep.</span></span></button></li>
+      <li><button class="step" type="button" aria-pressed="false"><i class="num" aria-hidden="true"></i><span><b>In the morning, open the oven together.</b><span class="say">Not before morning!</span></span></button></li>
+    </ol>
+    <p class="done" id="done" aria-live="polite"></p>
+  </section>
+
+  <section>
+    <h2>Elf rules</h2>
+    <div class="rules">
+      <div class="rule"><b>Do not turn the oven on.</b> Elf magic does the baking. Heat scares the magic away.</div>
+      <div class="rule"><b>Only 12 Cheerios.</b> The recipe works with exactly 12. You may eat the rest.</div>
+      <div class="rule"><b>No peeking.</b> If the oven door opens before morning, the magic stops.</div>
+    </div>
+  </section>
+
+  <footer>
+    <p class="sign">Love, your Elf</p>
+    <p class="ps">P.S. I will be watching from my shelf.</p>
+  </footer>
+  <div class="stripe"></div>
+</main>
+
+<script>
+(function () {
+  var steps = Array.prototype.slice.call(document.querySelectorAll('.step'));
+  var done = document.getElementById('done');
+  function update() {
+    var n = steps.filter(function (s) { return s.getAttribute('aria-pressed') === 'true'; }).length;
+    if (n === steps.length) done.textContent = 'You did it! Merry Christmas, bakers!';
+    else if (n >= steps.length - 2) done.textContent = 'Everything is ready. Now the magic needs you to sleep.';
+    else done.textContent = '';
+  }
+  steps.forEach(function (s) {
+    s.addEventListener('click', function () {
+      s.setAttribute('aria-pressed', s.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+      update();
+    });
+  });
+})();
+</script>
+</body>
+</html>
